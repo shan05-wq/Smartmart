@@ -1,0 +1,639 @@
+{
+  "entities": {
+    "Business": {
+      "title": "Business",
+      "description": "Multi-tenant business configuration, branding, hours, delivery settings, and enabled modules.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9-]+$" },
+        "industryType": { "type": "string", "enum": ["grocery", "restaurant", "cafe", "boutique", "mobile_shop", "electronics", "salon", "workshop"] },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "primaryColor": { "type": "string", "maxLength": 20 },
+        "secondaryColor": { "type": "string", "maxLength": 20 },
+        "description": { "type": "string", "maxLength": 600 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 300 },
+        "mapsUrl": { "type": "string", "maxLength": 500 },
+        "mapsReviewUrl": { "type": "string", "maxLength": 500 },
+        "openingHours": { "type": "string", "maxLength": 40 },
+        "closingHours": { "type": "string", "maxLength": 40 },
+        "currency": { "type": "string", "maxLength": 10 },
+        "deliveryFee": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "taxRatePercent": { "type": "number" },
+        "loyaltySpendUnit": { "type": "number" },
+        "loyaltyPointsPerUnit": { "type": "number" },
+        "deliveryAreas": { "type": "array" },
+        "enabledModules": { "type": "array" },
+        "announcementText": { "type": "string", "maxLength": 200 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "industryType", "city", "currency", "ownerUid", "isActive", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile isolated to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "defaultBusinessId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "Membership": {
+      "title": "Membership",
+      "description": "Business membership and RBAC permissions keyed as {businessId}_{uid}.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "userUid": { "type": "string", "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["owner", "manager", "cashier", "inventory_staff"] },
+        "allowedModules": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "userUid", "userEmail", "role", "isActive", "createdAt", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Business product category.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 80 },
+        "slug": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 300 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "name", "slug", "isActive", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Publicly browsable product catalog item (wholesale costs stored separately).",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "sku": { "type": "string", "maxLength": 64 },
+        "barcode": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 140 },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "categoryName": { "type": "string", "maxLength": 80 },
+        "brand": { "type": "string", "maxLength": 80 },
+        "sellingPrice": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "unit": { "type": "string", "enum": ["kg", "gram", "litre", "ml", "packet", "dozen", "piece"] },
+        "stockQty": { "type": "number" },
+        "minStockLevel": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "galleryImages": { "type": "array" },
+        "description": { "type": "string", "maxLength": 800 },
+        "batchNumber": { "type": "string", "maxLength": 60 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "isActive": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isBestSeller": { "type": "boolean" },
+        "isNewArrival": { "type": "boolean" },
+        "popularityScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "sku", "name", "categoryId", "categoryName", "sellingPrice", "unit", "stockQty", "minStockLevel", "isActive", "createdAt", "updatedAt"]
+    },
+    "ProductCost": {
+      "title": "ProductCost",
+      "description": "Private wholesale purchase cost and supplier mapping for staff only.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "purchaseCost": { "type": "number" },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "productId", "purchaseCost", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Business customer CRM, Khata credit ledger balance, and loyalty points.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "address": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "totalPurchases": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "outstandingBalance": { "type": "number" },
+        "loyaltyPoints": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "name", "phone", "totalPurchases", "totalPaid", "outstandingBalance", "loyaltyPoints", "createdAt", "updatedAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "Wholesale supplier profile and payable balance.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 140 },
+        "contactPerson": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 300 },
+        "totalPurchases": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "outstandingPayable": { "type": "number" },
+        "nextDueDate": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "name", "phone", "totalPurchases", "totalPaid", "outstandingPayable", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer storefront order with delivery and payment method details.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "deliveryAddress": { "type": "string", "maxLength": 300 },
+        "city": { "type": "string", "maxLength": 80 },
+        "area": { "type": "string", "maxLength": 100 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "paymentMethod": { "type": "string", "enum": ["cod", "cash_at_store", "bank_transfer", "easypaisa", "jazzcash"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending_verification", "paid"] },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled"] },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "itemsCount": { "type": "number" },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "orderNumber", "customerName", "customerPhone", "deliveryAddress", "city", "paymentMethod", "paymentStatus", "status", "subtotal", "deliveryFee", "totalAmount", "itemsCount", "items", "createdAt", "updatedAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII public order tracking projection keyed by orderNumber.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "orderNumber": { "type": "string", "maxLength": 40 },
+        "phoneLast4": { "type": "string", "maxLength": 4 },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "packed", "dispatched", "delivered", "cancelled"] },
+        "paymentMethod": { "type": "string", "enum": ["cod", "cash_at_store", "bank_transfer", "easypaisa", "jazzcash"] },
+        "paymentStatus": { "type": "string", "enum": ["unpaid", "pending_verification", "paid"] },
+        "totalAmount": { "type": "number" },
+        "itemsCount": { "type": "number" },
+        "city": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "orderNumber", "phoneLast4", "status", "paymentMethod", "paymentStatus", "totalAmount", "itemsCount", "city", "createdAt", "updatedAt"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Completed POS or storefront invoice sale record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 50 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "cashierUid": { "type": "string", "maxLength": 128 },
+        "cashierName": { "type": "string", "maxLength": 120 },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paidCash": { "type": "number" },
+        "paidBank": { "type": "number" },
+        "paidWallet": { "type": "number" },
+        "creditAmount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cash", "bank_transfer", "easypaisa", "jazzcash", "credit", "split"] },
+        "walletChannel": { "type": "string", "enum": ["easypaisa", "jazzcash"] },
+        "status": { "type": "string", "enum": ["completed", "reversed"] },
+        "loyaltyPointsEarned": { "type": "number" },
+        "loyaltyPointsRedeemed": { "type": "number" },
+        "itemsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "invoiceNumber", "cashierUid", "subtotal", "discountAmount", "taxAmount", "totalAmount", "paidCash", "paidBank", "paidWallet", "creditAmount", "paymentMethod", "status", "itemsCount", "createdAt", "updatedAt"]
+    },
+    "SaleItem": {
+      "title": "SaleItem",
+      "description": "Line item belonging to a sale.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "unit": { "type": "string", "maxLength": 20 },
+        "quantity": { "type": "number" },
+        "unitPrice": { "type": "number" },
+        "purchaseCost": { "type": "number" },
+        "lineTotal": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "saleId", "productId", "productName", "unit", "quantity", "unitPrice", "purchaseCost", "lineTotal", "createdAt"]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Printable invoice snapshot for POS and online sales.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "invoiceNumber": { "type": "string", "maxLength": 50 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "remainingBalance": { "type": "number" },
+        "cashTendered": { "type": "number" },
+        "changeReturned": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 40 },
+        "items": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "invoiceNumber", "saleId", "customerName", "subtotal", "discountAmount", "taxAmount", "totalAmount", "amountPaid", "remainingBalance", "paymentMethod", "items", "createdAt"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Supplier stock purchase bill.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "invoiceRef": { "type": "string", "maxLength": 60 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "bank_transfer", "credit", "cheque"] },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "itemsCount": { "type": "number" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "invoiceRef", "supplierId", "supplierName", "totalAmount", "paidAmount", "paymentMode", "itemsCount", "actorUid", "createdAt"]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Immutable inventory stock movement ledger entry.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "productId": { "type": "string", "maxLength": 128 },
+        "productName": { "type": "string", "maxLength": 140 },
+        "type": { "type": "string", "enum": ["received", "sold", "returned", "damaged", "adjustment"] },
+        "quantityDelta": { "type": "number" },
+        "previousQty": { "type": "number" },
+        "newQty": { "type": "number" },
+        "reason": { "type": "string", "maxLength": 300 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "productId", "productName", "type", "quantityDelta", "previousQty", "newQty", "reason", "actorUid", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business operating expense record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 140 },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "bank_transfer", "easypaisa", "jazzcash"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "category", "title", "amount", "paymentMode", "date", "actorUid", "createdAt"]
+    },
+    "CustomerLedger": {
+      "title": "CustomerLedger",
+      "description": "Immutable Customer Khata transaction entry.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "type": { "type": "string", "enum": ["credit_sale", "payment", "adjustment"] },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "maxLength": 40 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "balanceAfter": { "type": "number" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "customerId", "customerName", "type", "amount", "balanceAfter", "actorUid", "createdAt"]
+    },
+    "SupplierLedger": {
+      "title": "SupplierLedger",
+      "description": "Immutable Supplier ledger entry.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "supplierId": { "type": "string", "maxLength": 128 },
+        "supplierName": { "type": "string", "maxLength": 140 },
+        "type": { "type": "string", "enum": ["purchase", "payment", "adjustment"] },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "maxLength": 40 },
+        "chequeNumber": { "type": "string", "maxLength": 60 },
+        "dueDate": { "type": "string", "maxLength": 30 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "balanceAfter": { "type": "number" },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "supplierId", "supplierName", "type", "amount", "balanceAfter", "actorUid", "createdAt"]
+    },
+    "CashbookEntry": {
+      "title": "CashbookEntry",
+      "description": "Daily cashbook inflow/outflow transaction separated by cash, bank, and mobile wallets.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "type": { "type": "string", "enum": ["opening", "cash_sale", "customer_collection", "cash_purchase", "supplier_payment", "expense", "refund", "other_in", "other_out"] },
+        "direction": { "type": "string", "enum": ["in", "out"] },
+        "channel": { "type": "string", "enum": ["cash", "bank", "easypaisa", "jazzcash"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string", "maxLength": 300 },
+        "referenceId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "date", "type", "direction", "channel", "amount", "description", "actorUid", "createdAt"]
+    },
+    "DailyClosing": {
+      "title": "DailyClosing",
+      "description": "Daily closing cash reconciliation record.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "date": { "type": "string", "maxLength": 20 },
+        "openingCash": { "type": "number" },
+        "totalCashIn": { "type": "number" },
+        "totalCashOut": { "type": "number" },
+        "expectedClosingCash": { "type": "number" },
+        "actualCountedCash": { "type": "number" },
+        "difference": { "type": "number" },
+        "status": { "type": "string", "enum": ["balanced", "surplus", "shortage"] },
+        "notes": { "type": "string", "maxLength": 400 },
+        "closedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "date", "openingCash", "totalCashIn", "totalCashOut", "expectedClosingCash", "actualCountedCash", "difference", "status", "closedByUid", "createdAt"]
+    },
+    "Employee": {
+      "title": "Employee",
+      "description": "Staff profile and salary policy configuration.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "roleTitle": { "type": "string", "maxLength": 80 },
+        "joiningDate": { "type": "string", "maxLength": 20 },
+        "monthlySalary": { "type": "number" },
+        "perAbsenceDeduction": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "name", "phone", "roleTitle", "joiningDate", "monthlySalary", "perAbsenceDeduction", "isActive", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily staff attendance entry.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "date": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["present", "absent", "leave", "half_day"] },
+        "notes": { "type": "string", "maxLength": 200 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "employeeId", "employeeName", "date", "status", "actorUid", "createdAt"]
+    },
+    "SalaryPayment": {
+      "title": "SalaryPayment",
+      "description": "Employee advances, configurable deductions, and monthly salary payouts.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "employeeId": { "type": "string", "maxLength": 128 },
+        "employeeName": { "type": "string", "maxLength": 120 },
+        "month": { "type": "string", "maxLength": 10 },
+        "type": { "type": "string", "enum": ["advance", "deduction", "salary_payout"] },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "bank_transfer", "easypaisa", "jazzcash"] },
+        "notes": { "type": "string", "maxLength": 300 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "employeeId", "employeeName", "month", "type", "amount", "paymentMode", "actorUid", "createdAt"]
+    },
+    "Installment": {
+      "title": "Installment",
+      "description": "Reusable customer installment contract.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "itemDescription": { "type": "string", "maxLength": 240 },
+        "totalAmount": { "type": "number" },
+        "advancePaid": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "installmentAmount": { "type": "number" },
+        "totalInstallments": { "type": "number" },
+        "nextDueDate": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["active", "completed", "overdue"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "customerName", "customerPhone", "itemDescription", "totalAmount", "advancePaid", "totalPaid", "remainingAmount", "installmentAmount", "totalInstallments", "nextDueDate", "status", "createdAt", "updatedAt"]
+    },
+    "InstallmentPayment": {
+      "title": "InstallmentPayment",
+      "description": "Installment payment receipt.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "installmentId": { "type": "string", "maxLength": 128 },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["cash", "bank_transfer", "easypaisa", "jazzcash"] },
+        "notes": { "type": "string", "maxLength": 240 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "installmentId", "amount", "paymentMode", "actorUid", "createdAt"]
+    },
+    "Offer": {
+      "title": "Offer",
+      "description": "Promotional campaign or discount banner.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 400 },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "startDate": { "type": "string", "maxLength": 20 },
+        "endDate": { "type": "string", "maxLength": 20 },
+        "featuredProductIds": { "type": "array" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "title", "discountType", "discountValue", "startDate", "endDate", "isActive", "createdAt", "updatedAt"]
+    },
+    "LoyaltyTransaction": {
+      "title": "LoyaltyTransaction",
+      "description": "Loyalty points earn or redeem transaction keyed deterministically to prevent duplicate sale awards.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "customerId": { "type": "string", "maxLength": 128 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "saleId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["earn", "redeem"] },
+        "points": { "type": "number" },
+        "amount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 240 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "customerId", "customerPhone", "type", "points", "amount", "actorUid", "createdAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified published customer review (no PII).",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "reviewerName": { "type": "string", "maxLength": 80 },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "reviewerName", "rating", "comment", "isPublished", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable audit trail for sensitive operations.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 80 },
+        "entityType": { "type": "string", "maxLength": 60 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "actorUid", "actorEmail", "action", "entityType", "entityId", "summary", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Public storefront promotional newsletter subscription isolated per businessId.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "email", "createdAt"]
+    },
+    "ContactInquiry": {
+      "title": "ContactInquiry",
+      "description": "Public customer contact inquiry persisted for store follow-up.",
+      "type": "object",
+      "properties": {
+        "businessId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["businessId", "name", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/businesses/{businessId}": { "schema": { "$ref": "#/entities/Business" }, "description": "Tenant business storefronts and settings" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "Private user profile documents" },
+    "/memberships/{membershipId}": { "schema": { "$ref": "#/entities/Membership" }, "description": "Business RBAC memberships keyed as {businessId}_{uid}" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Business product categories" },
+    "/products/{productId}": { "schema": { "$ref": "#/entities/Product" }, "description": "Publicly browsable product catalog" },
+    "/productCosts/{productId}": { "schema": { "$ref": "#/entities/ProductCost" }, "description": "Private product wholesale costs for staff" },
+    "/customers/{customerId}": { "schema": { "$ref": "#/entities/Customer" }, "description": "Business CRM and Khata customer records" },
+    "/suppliers/{supplierId}": { "schema": { "$ref": "#/entities/Supplier" }, "description": "Wholesale supplier accounts" },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Customer online orders" },
+    "/orderTracking/{orderNumber}": { "schema": { "$ref": "#/entities/OrderTracking" }, "description": "Non-PII public order status lookup" },
+    "/sales/{saleId}": { "schema": { "$ref": "#/entities/Sale" }, "description": "POS and fulfilled sales" },
+    "/saleItems/{saleItemId}": { "schema": { "$ref": "#/entities/SaleItem" }, "description": "Sale line items" },
+    "/invoices/{invoiceId}": { "schema": { "$ref": "#/entities/Invoice" }, "description": "Printable invoice snapshots" },
+    "/purchases/{purchaseId}": { "schema": { "$ref": "#/entities/Purchase" }, "description": "Supplier purchase invoices" },
+    "/stockMovements/{movementId}": { "schema": { "$ref": "#/entities/StockMovement" }, "description": "Immutable inventory stock movements" },
+    "/expenses/{expenseId}": { "schema": { "$ref": "#/entities/Expense" }, "description": "Operating expenses" },
+    "/customerLedger/{entryId}": { "schema": { "$ref": "#/entities/CustomerLedger" }, "description": "Immutable customer Khata ledger" },
+    "/supplierLedger/{entryId}": { "schema": { "$ref": "#/entities/SupplierLedger" }, "description": "Immutable supplier payable ledger" },
+    "/cashbookEntries/{entryId}": { "schema": { "$ref": "#/entities/CashbookEntry" }, "description": "Daily cashbook entries" },
+    "/dailyClosings/{closingId}": { "schema": { "$ref": "#/entities/DailyClosing" }, "description": "Daily cash closing reconciliations" },
+    "/employees/{employeeId}": { "schema": { "$ref": "#/entities/Employee" }, "description": "Employee records and salary rules" },
+    "/attendance/{attendanceId}": { "schema": { "$ref": "#/entities/AttendanceRecord" }, "description": "Daily staff attendance" },
+    "/salaryPayments/{paymentId}": { "schema": { "$ref": "#/entities/SalaryPayment" }, "description": "Staff advances, deductions, and payouts" },
+    "/installments/{installmentId}": { "schema": { "$ref": "#/entities/Installment" }, "description": "Installment contracts" },
+    "/installmentPayments/{paymentId}": { "schema": { "$ref": "#/entities/InstallmentPayment" }, "description": "Installment payments" },
+    "/offers/{offerId}": { "schema": { "$ref": "#/entities/Offer" }, "description": "Promotional banners and offers" },
+    "/loyaltyTransactions/{txId}": { "schema": { "$ref": "#/entities/LoyaltyTransaction" }, "description": "Loyalty earn and redeem ledger" },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/Review" }, "description": "Published storefront customer reviews" },
+    "/auditLogs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable security and financial audit logs" },
+    "/newsletterSubscribers/{subId}": { "schema": { "$ref": "#/entities/NewsletterSubscriber" }, "description": "Newsletter email subscribers per tenant" },
+    "/contactInquiries/{inqId}": { "schema": { "$ref": "#/entities/ContactInquiry" }, "description": "Customer contact inquiries per tenant" }
+  }
+}

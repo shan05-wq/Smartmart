@@ -1,0 +1,6 @@
+{
+  "name": "SmartMart",
+  "description": "Multi-tenant Pakistani grocery storefront, POS billing, inventory, Khata ledger, cashbook, and hybrid business management platform.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
